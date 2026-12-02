@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supabase-js@2';
 
 export function getAdminClient(): SupabaseClient {
   const supabaseUrl = Deno.env.get('SUPABASE_URL');

@@ -1,7 +1,9 @@
 {
   "version": "5",
   "specifiers": {
+    "npm:@supabase/supabase-js@2": "2.49.4",
     "npm:@supabase/supabase-js@2.49.4": "2.49.4",
+    "npm:stripe@17": "17.7.0",
     "npm:stripe@17.7.0": "17.7.0"
   },
   "npm": {

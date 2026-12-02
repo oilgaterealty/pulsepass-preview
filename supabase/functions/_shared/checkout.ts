@@ -1,5 +1,5 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type Stripe from 'stripe';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type Stripe from 'npm:stripe@17';
 import { PLAN_CATALOG, type OrderType, sanitizeRedirectUrl } from './plans.ts';
 
 export interface ProfileRow {

@@ -1,9 +1,10 @@
-import type Stripe from 'stripe';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type Stripe from 'npm:stripe@17';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { jsonResponse } from '../_shared/cors.ts';
 import { getAdminClient } from '../_shared/supabase.ts';
 import { getStripeClient, stripeCryptoProvider } from '../_shared/stripe.ts';
 import { PLAN_CATALOG, isValidOrderType, type OrderType } from '../_shared/plans.ts';
+import { findQueuedJobId, runInBackground, triggerFulfillmentIntake } from '../_shared/intake.ts';
 
 const ONE_MONTH_REFERRAL_CREDIT_CENTS = 3000; // $30.00 credit applied via Stripe Customer Balance Transaction
 
@@ -34,7 +35,7 @@ async function processFirstPaidReferralReward(params: {
   stripe: Stripe;
   referredUserId: string;
   triggeringOrderId: string;
-}): Promise<void> {
+}): Promise<string | null> {
   const { admin, stripe, referredUserId, triggeringOrderId } = params;
 
   // Atomically claim the referral reward once so replays or subsequent renewals never double-credit.
@@ -48,7 +49,7 @@ async function processFirstPaidReferralReward(params: {
     .maybeSingle();
 
   if (claimErr || !claimedProfile || !claimedProfile.referred_by_user_id) {
-    return;
+    return null;
   }
 
   const referrerId = claimedProfile.referred_by_user_id;
@@ -60,7 +61,7 @@ async function processFirstPaidReferralReward(params: {
     .maybeSingle();
 
   if (!referrerProfile) {
-    return;
+    return null;
   }
 
   // Apply 1-month ($30.00) Stripe Customer Balance credit so it automatically offsets the next invoice
@@ -129,13 +130,19 @@ async function processFirstPaidReferralReward(params: {
       ignoreDuplicates: true,
     },
   );
+
+  return findQueuedJobId(admin, {
+    orderId: triggeringOrderId,
+    userId: referrerId,
+    jobType: 'extend_month',
+  });
 }
 
 async function handleCheckoutCompleted(
   admin: SupabaseClient,
   stripe: Stripe,
   eventSession: Stripe.Checkout.Session,
-): Promise<{ duplicate?: boolean; ignored?: boolean; reason?: string }> {
+): Promise<{ duplicate?: boolean; ignored?: boolean; reason?: string; intakeJobIds?: string[] }> {
   // 2nd-step live Stripe API re-verification
   const liveSession = await stripe.checkout.sessions.retrieve(eventSession.id, {
     expand: ['payment_intent', 'subscription'],
@@ -274,26 +281,40 @@ async function handleCheckoutCompleted(
     .update({ status: 'provisioning' })
     .eq('id', verifiedOrder.id);
 
+  // Instant intake applies to every verified intake: free trials AND paid orders.
+  const intakeJobIds: string[] = [];
+  const customerJobId = await findQueuedJobId(admin, {
+    orderId: verifiedOrder.id,
+    userId,
+    jobType: plan.fulfillmentJobType,
+  });
+  if (customerJobId) intakeJobIds.push(customerJobId);
+
   // Referral reward runs ONLY on the referred user's FIRST real paid plan checkout (never on trial or password_reset)
   if (plan.eligibleForReferralReward) {
-    await processFirstPaidReferralReward({
+    const rewardJobId = await processFirstPaidReferralReward({
       admin,
       stripe,
       referredUserId: userId,
       triggeringOrderId: verifiedOrder.id,
     });
+    if (rewardJobId) intakeJobIds.push(rewardJobId);
   }
 
-  return {};
+  return { intakeJobIds };
 }
 
-async function handleInvoicePaid(admin: SupabaseClient, stripe: Stripe, eventInvoice: Stripe.Invoice) {
+async function handleInvoicePaid(
+  admin: SupabaseClient,
+  stripe: Stripe,
+  eventInvoice: Stripe.Invoice,
+): Promise<string[]> {
   const liveInvoice = await stripe.invoices.retrieve(eventInvoice.id, {
     expand: ['subscription'],
   });
 
   if (!liveInvoice.paid || (liveInvoice.amount_paid ?? 0) <= 0) {
-    return;
+    return [];
   }
 
   const sub =
@@ -307,7 +328,7 @@ async function handleInvoicePaid(admin: SupabaseClient, stripe: Stripe, eventInv
       : liveInvoice.customer?.id ?? null;
 
   if (!customerId) {
-    return;
+    return [];
   }
 
   const { data: profile } = await admin
@@ -317,7 +338,7 @@ async function handleInvoicePaid(admin: SupabaseClient, stripe: Stripe, eventInv
     .maybeSingle();
 
   if (!profile) {
-    return;
+    return [];
   }
 
   const periodEnd = toIsoFromUnix(sub?.current_period_end ?? liveInvoice.lines?.data?.[0]?.period?.end);
@@ -365,14 +386,16 @@ async function handleInvoicePaid(admin: SupabaseClient, stripe: Stripe, eventInv
       .single();
 
     if (convOrder) {
-      await processFirstPaidReferralReward({
+      const rewardJobId = await processFirstPaidReferralReward({
         admin,
         stripe,
         referredUserId: profile.id,
         triggeringOrderId: convOrder.id,
       });
+      return rewardJobId ? [rewardJobId] : [];
     }
   }
+  return [];
 }
 
 async function handleSubscriptionLifecycle(
@@ -432,16 +455,22 @@ Deno.serve(async (req: Request): Promise<Response> => {
   try {
     switch (event.type) {
       case 'checkout.session.completed': {
-        const result = await handleCheckoutCompleted(
+        const { intakeJobIds = [], ...result } = await handleCheckoutCompleted(
           admin,
           stripe,
           event.data.object as Stripe.Checkout.Session,
         );
-        return jsonResponse({ received: true, ...result }, 200);
+        if (intakeJobIds.length) {
+          await runInBackground(triggerFulfillmentIntake(intakeJobIds));
+        }
+        return jsonResponse({ received: true, ...result, intake_triggered: intakeJobIds.length }, 200);
       }
       case 'invoice.paid': {
-        await handleInvoicePaid(admin, stripe, event.data.object as Stripe.Invoice);
-        return jsonResponse({ received: true }, 200);
+        const intakeJobIds = await handleInvoicePaid(admin, stripe, event.data.object as Stripe.Invoice);
+        if (intakeJobIds.length) {
+          await runInBackground(triggerFulfillmentIntake(intakeJobIds));
+        }
+        return jsonResponse({ received: true, intake_triggered: intakeJobIds.length }, 200);
       }
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
