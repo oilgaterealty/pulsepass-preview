@@ -117,7 +117,7 @@ async function processFirstPaidReferralReward(params: {
     months_delta: 1,
   });
 
-  await admin.from('fulfillment_jobs').upsert(
+  const { error: rewardJobErr } = await admin.from('fulfillment_jobs').upsert(
     {
       order_id: triggeringOrderId,
       user_id: referrerId,
@@ -130,6 +130,9 @@ async function processFirstPaidReferralReward(params: {
       ignoreDuplicates: true,
     },
   );
+  if (rewardJobErr) {
+    console.error(`[stripe-webhook] referral reward job insert failed for order ${triggeringOrderId}: ${rewardJobErr.message}`);
+  }
 
   return findQueuedJobId(admin, {
     orderId: triggeringOrderId,
@@ -194,7 +197,8 @@ async function handleCheckoutCompleted(
   // Strict live amount & payment status check
   const isTrialValid =
     orderType === 'trial_1d' &&
-    liveSession.payment_status === 'no_payment_required' &&
+    // Stripe reports $0 trial subscription checkouts as 'paid' (card collected) or 'no_payment_required'.
+    (liveSession.payment_status === 'no_payment_required' || liveSession.payment_status === 'paid') &&
     (liveSession.amount_total ?? 0) === 0 &&
     liveSub?.status === 'trialing';
 
@@ -262,7 +266,7 @@ async function handleCheckoutCompleted(
     await admin.from('profiles').update(profilePatch).eq('id', userId);
   }
 
-  await admin.from('fulfillment_jobs').upsert(
+  const { error: jobInsertErr } = await admin.from('fulfillment_jobs').upsert(
     {
       order_id: verifiedOrder.id,
       user_id: userId,
@@ -275,6 +279,9 @@ async function handleCheckoutCompleted(
       ignoreDuplicates: true,
     },
   );
+  if (jobInsertErr) {
+    console.error(`[stripe-webhook] fulfillment job insert failed for order ${verifiedOrder.id}: ${jobInsertErr.message}`);
+  }
 
   await admin
     .from('orders')
