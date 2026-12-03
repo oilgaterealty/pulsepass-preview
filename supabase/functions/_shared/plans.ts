@@ -32,7 +32,7 @@ export const PLAN_CATALOG: Record<OrderType, PlanConfig> = {
   plan_3m: {
     orderType: 'plan_3m',
     label: 'PulsePass 3-Month Plan',
-    description: 'Auto-renewing 3-month subscription ($80 every 3 months — Save $10).',
+    description: 'Auto-renewing 3-month subscription ($80 every 3 months â€” Save $10).',
     mode: 'subscription',
     expectedCheckoutAmountCents: 8000,
     recurringAmountCents: 8000,
@@ -45,7 +45,7 @@ export const PLAN_CATALOG: Record<OrderType, PlanConfig> = {
   plan_1y: {
     orderType: 'plan_1y',
     label: 'PulsePass 1-Year Plan',
-    description: 'Auto-renewing annual subscription ($300/year — Save $60).',
+    description: 'Auto-renewing annual subscription ($300/year â€” Save $60).',
     mode: 'subscription',
     expectedCheckoutAmountCents: 30000,
     recurringAmountCents: 30000,
@@ -86,7 +86,7 @@ export function isValidOrderType(value: unknown): value is OrderType {
 }
 
 export function resolveBaseUrl(): string {
-  const raw = (Deno.env.get('APP_BASE_URL') ?? 'http://localhost:5173').trim();
+  const raw = ((Deno.env.get('PULSEPASS_APP_BASE_URL') ?? Deno.env.get('APP_BASE_URL')) ?? 'http://localhost:5173').trim();
   return raw.replace(/\/+$/, '');
 }
 

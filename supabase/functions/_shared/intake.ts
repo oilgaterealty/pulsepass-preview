@@ -22,8 +22,8 @@ export async function findQueuedJobId(
 }
 
 export async function triggerFulfillmentIntake(jobIds: string[]): Promise<void> {
-  const workerUrl = Deno.env.get('FULFILLMENT_WORKER_URL')?.trim().replace(/\/+$/, '');
-  const token = Deno.env.get('FULFILLMENT_INTAKE_TOKEN')?.trim();
+  const workerUrl = (Deno.env.get('PULSEPASS_FULFILLMENT_WORKER_URL') ?? Deno.env.get('FULFILLMENT_WORKER_URL'))?.trim().replace(/\/+$/, '');
+  const token = (Deno.env.get('PULSEPASS_FULFILLMENT_INTAKE_TOKEN') ?? Deno.env.get('FULFILLMENT_INTAKE_TOKEN'))?.trim();
   const ids = jobIds.filter(Boolean);
   if (!workerUrl || !token || ids.length === 0) {
     console.warn('[intake] worker trigger skipped (not configured or no jobs); polling will pick it up');

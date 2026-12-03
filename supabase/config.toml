@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.support-chat]
 verify_jwt = true
+
+[functions.pulsepass-stripe-webhook]
+verify_jwt = false

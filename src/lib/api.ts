@@ -79,7 +79,7 @@ export async function createCheckoutSession(params: {
   const client = requireClient();
   const baseUrl = window.location.href.split('#')[0].split('?')[0];
 
-  const { data, error } = await client.functions.invoke('create-checkout-session', {
+  const { data, error } = await client.functions.invoke('pulsepass-create-checkout-session', {
     body: {
       order_type: params.orderType,
       referral_code: params.referralCode || undefined,
@@ -109,7 +109,7 @@ export async function sendSupportMessage(params: {
   offer_password_reset?: boolean;
 }> {
   const client = requireClient();
-  const { data, error } = await client.functions.invoke('support-chat', {
+  const { data, error } = await client.functions.invoke('pulsepass-support-chat', {
     body: {
       action: params.topic && !params.message ? 'quick_topic' : 'send',
       message: params.message,
@@ -130,7 +130,7 @@ export async function createPasswordResetCheckout(): Promise<{
   const client = requireClient();
   const baseUrl = window.location.href.split('#')[0].split('?')[0];
 
-  const { data, error } = await client.functions.invoke('support-chat', {
+  const { data, error } = await client.functions.invoke('pulsepass-support-chat', {
     body: {
       action: 'create_password_reset_checkout',
       success_url: `${baseUrl}?checkout=success&order_type=password_reset#portal`,

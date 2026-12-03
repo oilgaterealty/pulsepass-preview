@@ -1,6 +1,6 @@
 export function getCorsHeaders(req: Request): Record<string, string> {
   const requestOrigin = req.headers.get('origin') ?? '';
-  const rawAllowed = Deno.env.get('ALLOWED_ORIGINS') ?? Deno.env.get('APP_BASE_URL') ?? '*';
+  const rawAllowed = (Deno.env.get('PULSEPASS_ALLOWED_ORIGINS') ?? Deno.env.get('PULSEPASS_APP_BASE_URL') ?? Deno.env.get('ALLOWED_ORIGINS') ?? Deno.env.get('APP_BASE_URL')) ?? '*';
   const allowedList = rawAllowed
     .split(',')
     .map((item) => item.trim().replace(/\/+$/, ''))

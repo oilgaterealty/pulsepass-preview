@@ -434,7 +434,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const signature = req.headers.get('stripe-signature');
-  const webhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET');
+  const webhookSecret = (Deno.env.get('PULSEPASS_STRIPE_WEBHOOK_SECRET') ?? Deno.env.get('STRIPE_WEBHOOK_SECRET'));
 
   if (!signature || !webhookSecret) {
     return jsonResponse({ error: 'Missing webhook signature or secret' }, 400);

@@ -11,10 +11,11 @@ export const isSupabaseConfigured = Boolean(
 );
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey, {
+  ? (createClient(supabaseUrl, supabaseAnonKey, {
+      db: { schema: 'pulsepass' },
       auth: {
         persistSession: true,
         autoRefreshToken: true,
       },
-    })
+    }) as unknown as SupabaseClient)
   : null;
