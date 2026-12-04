@@ -65,7 +65,7 @@ async function processFirstPaidReferralReward(params: {
   }
 
   // Apply 1-month ($30.00) Stripe Customer Balance credit so it automatically offsets the next invoice
-  // across monthly ($30), 3-month ($80), or annual ($300) subscriptions.
+  // across monthly ($30), 3-month ($75), 6-month ($150), or annual ($300) subscriptions.
   let referrerStripeCustomerId = referrerProfile.stripe_customer_id as string | null;
   if (!referrerStripeCustomerId) {
     const customer = await stripe.customers.create({

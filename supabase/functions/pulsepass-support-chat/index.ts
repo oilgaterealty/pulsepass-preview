@@ -20,7 +20,9 @@ function formatPlanLabel(plan: string | null): string {
     case 'plan_1m':
       return '1-Month Plan ($30/mo)';
     case 'plan_3m':
-      return '3-Month Plan ($80/3mo)';
+      return '3-Month Plan ($75/3mo)';
+    case 'plan_6m':
+      return '6-Month Plan ($150/6mo)';
     case 'plan_1y':
       return '1-Year Plan ($300/yr)';
     case 'trial_1d':
@@ -118,7 +120,7 @@ function buildTroubleshootingReply(params: {
         `Billing & Renewal details (${formatPlanLabel(profile.active_plan)}):`,
         `• Status: ${profile.subscription_status.toUpperCase()}`,
         `• ${renewLine}`,
-        '• 1-Day Free Trials require a card on file and auto-convert to $30/month after 24 hours unless canceled beforehand. Paid plans ($30/mo, $80/3mo, $300/yr) auto-renew at the end of each cycle.',
+        '• 1-Day Free Trials require a card on file and auto-convert to $30/month after 24 hours unless canceled beforehand. Paid plans ($30/mo, $75/3mo, $150/6mo, $300/yr) auto-renew at the end of each cycle.',
       ].join('\n'),
       offerPasswordReset: false,
     };
@@ -129,7 +131,7 @@ function buildTroubleshootingReply(params: {
       reply: [
         `Referral status for code ${profile.referral_code}:`,
         `• Free Months Earned: ${profile.free_months_earned}`,
-        '• Share your referral link from the Referral Card. When a friend signs up with your code and completes their first paid plan ($30/1mo, $80/3mo, or $300/1yr — trials do not trigger rewards), you automatically receive a $30.00 (1-month) credit on your next Stripe invoice.',
+        '• Share your referral link from the Referral Card. When a friend signs up with your code and completes their first paid plan ($30/1mo, $75/3mo, $150/6mo, or $300/1yr — trials do not trigger rewards), you automatically receive a $30.00 (1-month) credit on your next Stripe invoice.',
       ].join('\n'),
       offerPasswordReset: false,
     };

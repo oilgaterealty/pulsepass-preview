@@ -19,18 +19,33 @@ export const SUBSCRIPTION_PLANS: PlanDefinition[] = [
     id: 'plan_3m',
     name: 'Quarterly Pass',
     tagline: 'Our most popular tier for uninterrupted 90-day coverage.',
-    priceDisplay: '$80',
+    priceDisplay: '$75',
     cadence: '/ 3 months',
-    savingsBadge: 'Save $10',
+    savingsBadge: 'Save $15',
     badge: 'Most Popular',
     highlight: true,
     features: [
       'Everything in Monthly Access',
-      '$26.67 effective monthly rate ($10 saved)',
+      '$25.00 effective monthly rate ($15 saved)',
       'Auto-renews every 3 months',
       'Priority provisioning & portal support',
     ],
-    ctaLabel: 'Choose 3-Month ($80)',
+    ctaLabel: 'Choose 3-Month ($75)',
+  },
+  {
+    id: 'plan_6m',
+    name: '6-Month Pass',
+    tagline: 'Half a year of uninterrupted access at a locked-in rate.',
+    priceDisplay: '$150',
+    cadence: '/ 6 months',
+    savingsBadge: 'Save $30',
+    features: [
+      'Everything in Quarterly Pass',
+      '$25.00 effective monthly rate ($30 saved)',
+      'Auto-renews every 6 months',
+      'Priority provisioning & portal support',
+    ],
+    ctaLabel: 'Choose 6-Month ($150)',
   },
   {
     id: 'plan_1y',
@@ -41,7 +56,7 @@ export const SUBSCRIPTION_PLANS: PlanDefinition[] = [
     savingsBadge: 'Save $60',
     badge: 'Best Value',
     features: [
-      'Everything in Quarterly Pass',
+      'Everything in 6-Month Pass',
       '$25.00 effective monthly rate ($60 saved)',
       'Auto-renews annually — stackable with referral credits',
       'Zero monthly renewal interruptions',
@@ -71,7 +86,9 @@ export function getPlanDisplayName(orderType: OrderType | string | null): string
     case 'plan_1m':
       return 'Monthly Access ($30/mo)';
     case 'plan_3m':
-      return 'Quarterly Pass ($80/3mo)';
+      return 'Quarterly Pass ($75/3mo)';
+    case 'plan_6m':
+      return '6-Month Pass ($150/6mo)';
     case 'plan_1y':
       return 'Annual Pass ($300/yr)';
     case 'trial_1d':

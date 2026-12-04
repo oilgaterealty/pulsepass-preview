@@ -48,7 +48,7 @@ const DEMO_ORDERS: Order[] = [
     stripe_payment_intent_id: 'pi_demo_001',
     stripe_subscription_id: 'sub_demo_001',
     order_type: 'plan_3m',
-    amount_cents: 8000,
+    amount_cents: 7500,
     status: 'active',
     payment_double_checked_at: new Date(Date.now() - 36 * 86400_000).toISOString(),
     created_at: new Date(Date.now() - 36 * 86400_000).toISOString(),

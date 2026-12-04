@@ -6,7 +6,8 @@ Standalone customer-facing subscription storefront built with React, Vite, TypeS
 
 - **Subscription & Trial Checkout**
   - `$30 / month` auto-renewing plan
-  - `$80 / 3 months` auto-renewing plan (Save $10)
+  - `$75 / 3 months` auto-renewing plan (Save $15)
+- `$150 / 6 months` auto-renewing plan (Save $30)
   - `$300 / year` auto-renewing plan (Save $60)
   - `1-Day Free Trial` (card required on file; auto-converts to `$30/mo` unless canceled within 24 hours)
 - **Customer Accounts & Referral Tracking**

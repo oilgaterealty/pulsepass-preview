@@ -1,4 +1,4 @@
-export type OrderType = 'plan_1m' | 'plan_3m' | 'plan_1y' | 'trial_1d' | 'password_reset';
+export type OrderType = 'plan_1m' | 'plan_3m' | 'plan_6m' | 'plan_1y' | 'trial_1d' | 'password_reset';
 
 export type OrderStatus = 'pending' | 'paid_verified' | 'provisioning' | 'active' | 'failed';
 

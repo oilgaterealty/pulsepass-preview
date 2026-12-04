@@ -1,4 +1,4 @@
-export type OrderType = 'plan_1m' | 'plan_3m' | 'plan_1y' | 'trial_1d' | 'password_reset';
+export type OrderType = 'plan_1m' | 'plan_3m' | 'plan_6m' | 'plan_1y' | 'trial_1d' | 'password_reset';
 
 export interface PlanConfig {
   orderType: OrderType;
@@ -32,13 +32,26 @@ export const PLAN_CATALOG: Record<OrderType, PlanConfig> = {
   plan_3m: {
     orderType: 'plan_3m',
     label: 'PulsePass 3-Month Plan',
-    description: 'Auto-renewing 3-month subscription ($80 every 3 months â€” Save $10).',
+    description: 'Auto-renewing 3-month subscription ($75 every 3 months â€” Save $15).',
     mode: 'subscription',
-    expectedCheckoutAmountCents: 8000,
-    recurringAmountCents: 8000,
+    expectedCheckoutAmountCents: 7500,
+    recurringAmountCents: 7500,
     interval: 'month',
     intervalCount: 3,
     priceEnvVar: 'STRIPE_PRICE_PLAN_3M',
+    eligibleForReferralReward: true,
+    fulfillmentJobType: 'create_account',
+  },
+  plan_6m: {
+    orderType: 'plan_6m',
+    label: 'PulsePass 6-Month Plan',
+    description: 'Auto-renewing 6-month subscription ($150 every 6 months, save $30).',
+    mode: 'subscription',
+    expectedCheckoutAmountCents: 15000,
+    recurringAmountCents: 15000,
+    interval: 'month',
+    intervalCount: 6,
+    priceEnvVar: 'STRIPE_PRICE_PLAN_6M',
     eligibleForReferralReward: true,
     fulfillmentJobType: 'create_account',
   },

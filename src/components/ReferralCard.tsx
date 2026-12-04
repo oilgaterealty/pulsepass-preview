@@ -62,7 +62,7 @@ export function ReferralCard({ profile, referrals }: ReferralCardProps) {
 
       <p className="field-hint" style={{ marginTop: 0, marginBottom: '14px' }}>
         Friends who sign up with your link lock in your code automatically. Once their first paid plan
-        clears ($30, $80, or $300), you receive a $30.00 (1-month) credit on your next invoice.
+        clears ($30, $75, $150, or $300), you receive a $30.00 (1-month) credit on your next invoice.
       </p>
 
       <div className="list-stack">
