@@ -1,5 +1,5 @@
 import { ArrowRight, Check, Clock, CreditCard, Gift, Lock, ShieldCheck } from 'lucide-react';
-import { SUBSCRIPTION_PLANS, TRIAL_PLAN } from '../lib/plans';
+import { MONTHLY_PRICE, REFERRAL_CREDIT, SUBSCRIPTION_PLANS, TRIAL_PLAN } from '../lib/plans';
 import type { OrderType } from '../types/database';
 
 interface PricingSectionProps {
@@ -118,7 +118,7 @@ export function PricingSection({
           <p>
             Experience full service access for 24 hours. A valid card is required on file at checkout.
             If canceled before the 24-hour window closes, access expires automatically with zero charge;
-            otherwise it auto-converts to the $30/month plan.
+            otherwise it auto-converts to the {MONTHLY_PRICE}/month plan.
           </p>
           <div className="trial-points">
             <span>&bull; 1 trial per account</span>
@@ -143,7 +143,7 @@ export function PricingSection({
             {!trialUsed && <ArrowRight size={16} />}
           </button>
           <span className="field-hint">
-            Auto-renews at $30/mo unless canceled within 24h.
+            Auto-renews at {MONTHLY_PRICE}/mo unless canceled within 24h.
           </span>
         </div>
       </article>
@@ -155,7 +155,7 @@ export function PricingSection({
             <strong>Refer Friends, Earn Free Months</strong>
             <div className="field-hint">
               Share your personal referral link from the Customer Portal. Every friend whose first paid plan
-              clears earns you <strong>1 free month ($30 credit)</strong> on your next billing cycle.
+              clears earns you <strong>1 free month ({REFERRAL_CREDIT} credit)</strong> on your next billing cycle.
             </div>
           </div>
         </div>

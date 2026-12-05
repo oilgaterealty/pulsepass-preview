@@ -1,0 +1,14 @@
+{
+  "_note": "Single source of truth for PulsePass prices, in USD cents. The storefront, checkout, webhook and support chat all read this file. The Cloud Run worker keeps a copy and refuses to build if it differs from the published one.",
+  "currency": "usd",
+  "referralCreditCents": 3000,
+  "trialConvertsTo": "plan_1m",
+  "plans": {
+    "plan_1m": { "cents": 3000, "months": 1 },
+    "plan_3m": { "cents": 7500, "months": 3 },
+    "plan_6m": { "cents": 15000, "months": 6 },
+    "plan_1y": { "cents": 30000, "months": 12 },
+    "trial_1d": { "cents": 0 },
+    "password_reset": { "cents": 500 }
+  }
+}

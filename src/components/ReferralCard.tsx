@@ -1,3 +1,4 @@
+import { PAID_PRICE_LIST, REFERRAL_CREDIT } from '../lib/plans';
 import { useState } from 'react';
 import { Check, Copy, Gift, Link2 } from 'lucide-react';
 import type { Profile, ReferralLedgerEntry } from '../types/database';
@@ -62,7 +63,7 @@ export function ReferralCard({ profile, referrals }: ReferralCardProps) {
 
       <p className="field-hint" style={{ marginTop: 0, marginBottom: '14px' }}>
         Friends who sign up with your link lock in your code automatically. Once their first paid plan
-        clears ($30, $75, $150, or $300), you receive a $30.00 (1-month) credit on your next invoice.
+        clears ({PAID_PRICE_LIST}), you receive a {REFERRAL_CREDIT} (1-month) credit on your next invoice.
       </p>
 
       <div className="list-stack">
@@ -90,7 +91,7 @@ export function ReferralCard({ profile, referrals }: ReferralCardProps) {
                   ? 'Pending First Payment'
                   : entry.status === 'applied_at_warehouse'
                     ? 'Applied'
-                    : 'Earned ($30 Credit)'}
+                    : `Earned (${REFERRAL_CREDIT} Credit)`}
               </span>
             </div>
           ))

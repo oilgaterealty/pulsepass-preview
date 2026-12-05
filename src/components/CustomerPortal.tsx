@@ -1,3 +1,4 @@
+import { priceShort } from '../lib/plans';
 import { useState } from 'react';
 import { Activity, ArrowUpRight, RefreshCw, Save, Shield } from 'lucide-react';
 import { getPlanDisplayName } from '../lib/plans';
@@ -181,7 +182,7 @@ export function CustomerPortal({
               onClick={() => onSelectPlan('plan_3m')}
             >
               <Shield size={14} />
-              <span>Upgrade / Renew ($75 / 3mo)</span>
+              <span>Upgrade / Renew ({priceShort('plan_3m')})</span>
             </button>
             {!profile.trial_used && profile.subscription_status === 'inactive' && (
               <button

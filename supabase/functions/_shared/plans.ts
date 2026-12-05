@@ -1,3 +1,5 @@
+import { PRICING, dollars, priceCents, savingsCents, stripeRecurring } from './pricing.ts';
+
 export type OrderType = 'plan_1m' | 'plan_3m' | 'plan_6m' | 'plan_1y' | 'trial_1d' | 'password_reset';
 
 export interface PlanConfig {
@@ -15,68 +17,44 @@ export interface PlanConfig {
   fulfillmentJobType: 'create_account' | 'activate_trial' | 'password_reset';
 }
 
+// Every amount below comes from pricing.json. Change prices there, nowhere else.
+function paidPlan(
+  orderType: 'plan_1m' | 'plan_3m' | 'plan_6m' | 'plan_1y',
+  label: string,
+  every: string,
+  priceEnvVar: string,
+): PlanConfig {
+  const cents = priceCents(orderType);
+  const save = savingsCents(orderType);
+  return {
+    orderType,
+    label,
+    description: `Auto-renewing subscription (${dollars(cents)} ${every}${save > 0 ? `, save ${dollars(save)}` : ''}).`,
+    mode: 'subscription',
+    expectedCheckoutAmountCents: cents,
+    recurringAmountCents: cents,
+    ...stripeRecurring(orderType),
+    priceEnvVar,
+    eligibleForReferralReward: true,
+    fulfillmentJobType: 'create_account',
+  };
+}
+
+const trialTarget = PRICING.trialConvertsTo;
+
 export const PLAN_CATALOG: Record<OrderType, PlanConfig> = {
-  plan_1m: {
-    orderType: 'plan_1m',
-    label: 'PulsePass 1-Month Plan',
-    description: 'Auto-renewing monthly subscription with instant service access.',
-    mode: 'subscription',
-    expectedCheckoutAmountCents: 3000,
-    recurringAmountCents: 3000,
-    interval: 'month',
-    intervalCount: 1,
-    priceEnvVar: 'STRIPE_PRICE_PLAN_1M',
-    eligibleForReferralReward: true,
-    fulfillmentJobType: 'create_account',
-  },
-  plan_3m: {
-    orderType: 'plan_3m',
-    label: 'PulsePass 3-Month Plan',
-    description: 'Auto-renewing 3-month subscription ($75 every 3 months â€” Save $15).',
-    mode: 'subscription',
-    expectedCheckoutAmountCents: 7500,
-    recurringAmountCents: 7500,
-    interval: 'month',
-    intervalCount: 3,
-    priceEnvVar: 'STRIPE_PRICE_PLAN_3M',
-    eligibleForReferralReward: true,
-    fulfillmentJobType: 'create_account',
-  },
-  plan_6m: {
-    orderType: 'plan_6m',
-    label: 'PulsePass 6-Month Plan',
-    description: 'Auto-renewing 6-month subscription ($150 every 6 months, save $30).',
-    mode: 'subscription',
-    expectedCheckoutAmountCents: 15000,
-    recurringAmountCents: 15000,
-    interval: 'month',
-    intervalCount: 6,
-    priceEnvVar: 'STRIPE_PRICE_PLAN_6M',
-    eligibleForReferralReward: true,
-    fulfillmentJobType: 'create_account',
-  },
-  plan_1y: {
-    orderType: 'plan_1y',
-    label: 'PulsePass 1-Year Plan',
-    description: 'Auto-renewing annual subscription ($300/year â€” Save $60).',
-    mode: 'subscription',
-    expectedCheckoutAmountCents: 30000,
-    recurringAmountCents: 30000,
-    interval: 'year',
-    intervalCount: 1,
-    priceEnvVar: 'STRIPE_PRICE_PLAN_1Y',
-    eligibleForReferralReward: true,
-    fulfillmentJobType: 'create_account',
-  },
+  plan_1m: paidPlan('plan_1m', 'PulsePass 1-Month Plan', 'every month', 'STRIPE_PRICE_PLAN_1M'),
+  plan_3m: paidPlan('plan_3m', 'PulsePass 3-Month Plan', 'every 3 months', 'STRIPE_PRICE_PLAN_3M'),
+  plan_6m: paidPlan('plan_6m', 'PulsePass 6-Month Plan', 'every 6 months', 'STRIPE_PRICE_PLAN_6M'),
+  plan_1y: paidPlan('plan_1y', 'PulsePass 1-Year Plan', 'every year', 'STRIPE_PRICE_PLAN_1Y'),
   trial_1d: {
     orderType: 'trial_1d',
     label: 'PulsePass 1-Day Free Trial',
-    description: '24-hour full access trial (card required; auto-converts to $30/mo unless canceled).',
+    description: `24-hour full access trial (card required; auto-converts to ${dollars(priceCents(trialTarget))}/mo unless canceled).`,
     mode: 'subscription',
-    expectedCheckoutAmountCents: 0,
-    recurringAmountCents: 3000,
-    interval: 'month',
-    intervalCount: 1,
+    expectedCheckoutAmountCents: priceCents('trial_1d'),
+    recurringAmountCents: priceCents(trialTarget),
+    ...stripeRecurring(trialTarget),
     trialPeriodDays: 1,
     priceEnvVar: 'STRIPE_PRICE_TRIAL_CONVERT_1M',
     eligibleForReferralReward: false,
@@ -87,7 +65,7 @@ export const PLAN_CATALOG: Record<OrderType, PlanConfig> = {
     label: 'Service Password Reset',
     description: 'One-time priority service credential reset add-on.',
     mode: 'payment',
-    expectedCheckoutAmountCents: 500,
+    expectedCheckoutAmountCents: priceCents('password_reset'),
     priceEnvVar: 'STRIPE_PRICE_PASSWORD_RESET',
     eligibleForReferralReward: false,
     fulfillmentJobType: 'password_reset',

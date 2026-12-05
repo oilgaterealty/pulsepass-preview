@@ -1,3 +1,4 @@
+import { PRICING } from '../_shared/pricing.ts';
 import type Stripe from 'npm:stripe@17';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { jsonResponse } from '../_shared/cors.ts';
@@ -6,7 +7,7 @@ import { getStripeClient, stripeCryptoProvider } from '../_shared/stripe.ts';
 import { PLAN_CATALOG, isValidOrderType, type OrderType } from '../_shared/plans.ts';
 import { findQueuedJobId, runInBackground, triggerFulfillmentIntake } from '../_shared/intake.ts';
 
-const ONE_MONTH_REFERRAL_CREDIT_CENTS = 3000; // $30.00 credit applied via Stripe Customer Balance Transaction
+const ONE_MONTH_REFERRAL_CREDIT_CENTS = PRICING.referralCreditCents; // $30.00 credit applied via Stripe Customer Balance Transaction
 
 function toIsoFromUnix(unixSeconds: number | null | undefined): string | null {
   if (!unixSeconds || !Number.isFinite(unixSeconds)) {
